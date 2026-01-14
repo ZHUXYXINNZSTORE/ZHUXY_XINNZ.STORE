@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BC-STORE | Galaxy Neon Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap');
+        
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --deep-space: #050505;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--deep-space);
+            color: #e2e8f0;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 242, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(188, 19, 254, 0.05) 0%, transparent 40%);
+        }
+
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        #stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .neon-border {
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .neon-border:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 25px rgba(0, 242, 255, 0.4);
+            transform: translateY(-8px);
+        }
+
+        .neon-text {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.8);
+        }
+
+        .glass-nav {
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.2);
+        }
+
+        .btn-neon {
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            box-shadow: inset 0 0 10px rgba(0, 242, 255, 0.1), 0 0 10px rgba(0, 242, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .btn-neon:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        .filter-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            color: var(--neon-blue);
+            border-color: var(--neon-blue);
+            text-shadow: 0 0 8px rgba(0, 242, 255, 0.6);
+        }
+
+        .logo-slot-square {
+            width: 50px;
+            height: 50px;
+            border-radius: 2px;
+            border: 2px solid var(--neon-blue);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            background: #111;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-slot-square:hover {
+            box-shadow: 0 0 20px var(--neon-blue);
+            transform: scale(1.05);
+            border-color: #fff;
+        }
+
+        .logo-slot-square img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            background: #020617;
+        }
+
+        .account-card {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 242, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .spec-list li {
+            border-bottom: 1px solid rgba(0, 242, 255, 0.05);
+            padding: 4px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .spec-list li:last-child {
+            border-bottom: none;
+        }
+
+        .modal-animate {
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .lang-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .lang-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--neon-blue);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.3s;
+        }
+        .lang-btn:hover {
+            background: rgba(0, 242, 255, 0.1);
+            border-color: var(--neon-blue);
+        }
+        .lang-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 110%;
+            background: #0a0a0a;
+            border: 1px solid var(--neon-blue);
+            min-width: 120px;
+            z-index: 100;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+        }
+        .lang-content button {
+            width: 100%;
+            text-align: left;
+            padding: 10px;
+            color: white;
+            font-size: 12px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lang-content button:hover {
+            background: var(--neon-blue);
+            color: black;
+        }
+        .lang-dropdown:hover .lang-content {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+
+    <!-- Navigasi -->
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-4">
+                    <label class="logo-slot-square" title="Ganti Logo (Rasio Kotak)">
+                        <input type="file" id="logo-input" class="hidden" accept="image/*" onchange="handleLogoUpload(event)">
+                        <img id="store-logo" src="https://placehold.co/200x200/111/00f2ff?text=3x3" alt="Logo Toko">
+                    </label>
+                    <div class="flex flex-col justify-center">
+                        <span class="text-lg font-cyber neon-text uppercase tracking-normal leading-none mb-1">ZHUXY XINNZ</span>
+                        <span class="text-[10px] font-cyber text-white uppercase tracking-[0.55em] leading-none opacity-80">STORE</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex space-x-8 text-xs font-bold tracking-widest uppercase items-center">
+                    <a href="#" data-i18n="nav_home" class="hover:text-cyan-400 transition-colors">Beranda</a>
+                    <a href="#katalog" data-i18n="nav_catalog" class="hover:text-cyan-400 transition-colors">Katalog</a>
+                    
+                    <div class="lang-dropdown">
+                        <button class="lang-btn font-cyber">
+                            <i class="fas fa-globe"></i> <span id="current-lang-text">ID</span>
+                        </button>
+                        <div class="lang-content font-cyber">
+                            <button onclick="changeLanguage('id')">INDONESIA</button>
+                            <button onclick="changeLanguage('en')">ENGLISH</button>
+                            <button onclick="changeLanguage('jp')">JAPANESE</button>
+                        </div>
+                    </div>
+
+                    <button onclick="openAdminModal()" data-i18n="btn_contact_admin" class="btn-neon px-6 py-2 rounded-md font-cyber text-[10px]">
+                        HUBUNGI ADMIN
+                    </button>
+                </div>
+
+                <!-- Mobile Trigger -->
+                <div class="md:hidden flex items-center gap-2">
+                     <div class="lang-dropdown">
+                        <button class="lang-btn font-cyber">
+                            <span id="current-lang-text-mobile">ID</span>
+                        </button>
+                        <div class="lang-content font-cyber">
+                            <button onclick="changeLanguage('id')">ID</button>
+                            <button onclick="changeLanguage('en')">EN</button>
+                            <button onclick="changeLanguage('jp')">JP</button>
+                        </div>
+                    </div>
+                    <button onclick="openAdminModal()" class="text-cyan-400 text-xl"><i class="fas fa-headset"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="pt-20 pb-16 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <p data-i18n="welcome_text" class="text-white font-cyber text-[10px] md:text-xs tracking-[0.6em] uppercase mb-4 opacity-70">
+                Selamat Datang Di
+            </p>
+            <h1 class="text-5xl md:text-7xl font-cyber mb-4 uppercase">
+                <span class="neon-text tracking-[0.2em]">ZHUXY XINNZ</span>
+            </h1>
+            <p data-i18n="hero_subtitle" class="text-slate-400 text-sm md:text-base font-medium tracking-[0.15em] mb-8 uppercase italic">
+                Jual Akun The Battle Cats Aman Dan Terpercaya
+            </p>
+
+            <!-- Bagian Catatan & Deskripsi -->
+            <div class="info-card rounded-2xl p-6 md:p-8 text-left mb-16 max-w-3xl mx-auto border-l-4 border-l-cyan-500">
+                <div class="mb-6">
+                    <h3 data-i18n="read_description" class="text-cyan-400 font-cyber text-sm mb-3 uppercase tracking-wider underline">Sebelum Membeli Harap Baca Deskripsi Produk / Akun</h3>
+                    <div class="space-y-4 text-slate-300 text-sm leading-relaxed">
+                        <div>
+                            <p data-i18n="how_to_order" class="font-bold text-white mb-2">Cara Order :</p>
+                            <ul class="list-decimal list-inside space-y-1 ml-2 text-cyan-50">
+                                <li data-i18n="step_1">Lihat Produk Akun Yang Ingin Dibeli.</li>
+                                <li data-i18n="step_2">Klik Hubungi Admin Di Pojok Kanan Atas.</li>
+                                <li data-i18n="step_3">Chat Admin Melalui WhatsApp / Facebook.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-black/30 p-4 rounded-lg border border-white/5">
+                                <p data-i18n="payment_methods" class="text-xs text-cyan-300 font-bold mb-3">* Metode Pembayaran</p>
+                                <p class="text-xs mb-3 italic">Via Gopay / Dana / Qris</p>
+                                <div class="flex items-center gap-4 opacity-80">
+                                    <div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded">
+                                        <i class="fas fa-wallet text-blue-400 text-[10px]"></i>
+                                        <span class="text-[9px] font-bold text-white">DANA</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded">
+                                        <i class="fas fa-mobile-alt text-cyan-400 text-[10px]"></i>
+                                        <span class="text-[9px] font-bold text-white">GOPAY</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded">
+                                        <i class="fas fa-qrcode text-white text-[10px]"></i>
+                                        <span class="text-[9px] font-bold text-white">QRIS</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-black/30 p-4 rounded-lg border border-white/5 flex flex-col justify-start">
+                                <p data-i18n="stock_info_title" class="text-xs text-cyan-300 font-bold mb-1">* Stok Akun</p>
+                                <p data-i18n="stock_info_desc" class="text-xs mb-3">Silahkan Chat Admin Tentang Stok Akun Yang Ada.</p>
+                                
+                                <div class="pt-2 border-t border-white/10 mt-auto">
+                                    <p data-i18n="spec_note" class="text-[10px] text-cyan-100 leading-tight">
+                                        <span class="text-cyan-400 font-bold">*Spesifikasi Akun Selengkapnya</span><br>
+                                        Jika Kurang Jelas Spesifikasinya Silahkan Klik Chat Admin Di Salah Satu Produk / Akun Untuk Lihat Foto / Gambar Akunnya.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 py-2 border-y border-white/5">
+                            <i class="far fa-clock text-cyan-400"></i>
+                            <p class="text-xs font-bold uppercase tracking-tighter"><span data-i18n="cs_service">Layanan Customer Service :</span> <span class="text-white">8 AM ~ 12 PM</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-white/10">
+                    <h3 data-i18n="extra_info" class="text-white font-cyber text-sm mb-4 uppercase tracking-wider">Informasi Tambahan</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2 text-sm text-slate-300">
+                            <p data-i18n="acc_detail" class="text-cyan-400 font-bold">Detail Akun :</p>
+                            <ul class="space-y-1 ml-1">
+                                <li><i class="fas fa-globe text-[10px] mr-2"></i> Global Server</li>
+                                <li><i class="fas fa-exchange-alt text-[10px] mr-2"></i> Login Via Data Transfer</li>
+                                <li><i class="fas fa-user-shield text-[10px] mr-2 text-green-400"></i> <span data-i18n="warranty">Garansi : 7 Hari</span></li>
+                            </ul>
+                        </div>
+                        <div class="space-y-3">
+                            <p data-i18n="download_game" class="text-xs font-bold text-slate-400 uppercase">Download Game :</p>
+                            <div class="flex flex-col gap-2">
+                                <a href="https://play.google.com/store/apps/details?id=jp.co.ponos.battlecatsen" target="_blank" class="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded border border-white/10 text-[11px] transition-all">
+                                    <i class="fab fa-google-play text-green-400"></i> Android
+                                </a>
+                                <a href="https://apps.apple.com/us/app/the-battle-cats/id850050931" target="_blank" class="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded border border-white/10 text-[11px] transition-all">
+                                    <i class="fab fa-apple text-slate-300"></i> iOS
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-20 mb-6">
+                <h2 data-i18n="category_title" class="font-cyber text-lg md:text-xl neon-text uppercase tracking-[0.3em]">
+                    KATAGORI AKUN / PRODUK
+                </h2>
+                <div class="w-24 h-1 bg-cyan-500 mx-auto mt-2 shadow-[0_0_10px_#00f2ff]"></div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 md:gap-8 mb-4 border-b border-white/5 pb-4">
+                <button onclick="filterAkun('all', this)" data-i18n="cat_all" class="filter-btn active px-4 py-2 font-cyber text-xs tracking-[0.2em]">SEMUA</button>
+                <button onclick="filterAkun('starter', this)" data-i18n="cat_starter" class="filter-btn text-slate-500 px-4 py-2 font-cyber text-xs tracking-[0.2em] hover:text-white">STARTER</button>
+                <button onclick="filterAkun('mid', this)" data-i18n="cat_mid" class="filter-btn text-slate-500 px-4 py-2 font-cyber text-xs tracking-[0.2em] hover:text-white">MID GAME</button>
+                <button onclick="filterAkun('end', this)" data-i18n="cat_end" class="filter-btn text-slate-500 px-4 py-2 font-cyber text-xs tracking-[0.2em] hover:text-white">END GAME</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Grid Katalog -->
+    <main id="katalog" class="max-w-7xl mx-auto px-4 pb-32">
+        <div id="account-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Konten JS -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-cyan-900/30 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex flex-col items-center gap-6">
+                <h3 data-i18n="contact_footer" class="font-cyber text-sm tracking-[0.3em] text-cyan-500 uppercase">Kontak Hubung</h3>
+                <div class="flex flex-wrap justify-center gap-8">
+                    <a href="https://wa.me/6282322646116" target="_blank" class="flex items-center gap-3 group">
+                        <div class="w-12 h-12 rounded-full border border-green-500/30 flex items-center justify-center group-hover:bg-green-500 group-hover:shadow-[0_0_20px_rgba(34,197,94,0.5)] transition-all">
+                            <i class="fab fa-whatsapp text-xl text-green-500 group-hover:text-black"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">WhatsApp</p>
+                            <p class="text-sm font-bold group-hover:text-green-400 transition-colors">+62 823-2264-6116</p>
+                        </div>
+                    </a>
+                    <a href="https://www.facebook.com/search/top?q=Zhuxy%20Xinnz" target="_blank" class="flex items-center gap-3 group">
+                        <div class="w-12 h-12 rounded-full border border-blue-500/30 flex items-center justify-center group-hover:bg-blue-500 group-hover:shadow-[0_0_20px_rgba(59,130,246,0.5)] transition-all">
+                            <i class="fab fa-facebook-f text-xl text-blue-500 group-hover:text-black"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Facebook</p>
+                            <p class="text-sm font-bold group-hover:text-blue-400 transition-colors">@Zhuxy Xinnz</p>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="mt-12 space-y-4">
+                    <p data-i18n="thanks_footer" class="text-cyan-400 font-cyber text-xs tracking-[0.2em] uppercase opacity-90 animate-pulse">
+                        Terima Kasih Telah Mengunjungi ZHUXY XINNZ.
+                    </p>
+                    <p class="text-[10px] text-slate-600 tracking-widest uppercase">
+                        © 2026 ZHUXY XINNZ STORE - All Rights Reserved
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Admin Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-[70] hidden bg-black/90 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="bg-zinc-950 w-full max-w-md rounded-2xl border-2 border-cyan-500/50 p-8 relative shadow-[0_0_50px_rgba(0,242,255,0.2)] modal-animate">
+            <button onclick="closeModal('admin-modal')" class="absolute top-4 right-4 text-slate-500 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div class="text-center">
+                <div id="modal-icon-container" class="w-20 h-20 border-2 border-cyan-400 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i id="modal-icon" class="fas fa-headset text-3xl text-cyan-400"></i>
+                </div>
+                <h2 id="modal-title" class="text-2xl font-cyber neon-text mb-2 uppercase" data-i18n="modal_admin_title">Informasi Admin</h2>
+                <p id="modal-subtitle" class="text-xs text-slate-400 mb-6 uppercase tracking-widest" data-i18n="modal_admin_subtitle">Pilih platform untuk menghubungi kami</p>
+                <div class="space-y-4 mt-8">
+                    <a id="wa-link" href="https://wa.me/6282322646116" target="_blank" class="flex items-center justify-between bg-green-500/10 border border-green-500/30 p-4 rounded-xl hover:bg-green-500 hover:text-black transition-all group">
+                        <div class="flex items-center gap-4">
+                            <i class="fab fa-whatsapp text-2xl text-green-500 group-hover:text-black"></i>
+                            <div class="text-left"><p class="text-[9px] uppercase font-bold opacity-70">WhatsApp</p><p class="text-sm font-bold">+62 823-2264-6116</p></div>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs opacity-50 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                    <a id="fb-link" href="https://www.facebook.com/search/top?q=Zhuxy%20Xinnz" target="_blank" class="flex items-center justify-between bg-blue-500/10 border border-blue-500/30 p-4 rounded-xl hover:bg-blue-500 hover:text-black transition-all group">
+                        <div class="flex items-center gap-4">
+                            <i class="fab fa-facebook-f text-2xl text-blue-500 group-hover:text-black"></i>
+                            <div class="text-left"><p class="text-[9px] uppercase font-bold opacity-70">Facebook</p><p class="text-sm font-bold">@Zhuxy Xinnz</p></div>
+                        </div>
+                        <i class="fas fa-chevron-right text-xs opacity-50 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const i18n = {
+            id: {
+                nav_home: "Beranda",
+                nav_catalog: "Katalog",
+                btn_contact_admin: "HUBUNGI ADMIN",
+                welcome_text: "Selamat Datang Di",
+                hero_subtitle: "Jual Akun The Battle Cats Aman Dan Terpercaya",
+                read_description: "Sebelum Membeli Harap Baca Deskripsi Produk / Akun",
+                how_to_order: "Cara Order :",
+                step_1: "Lihat Produk Akun Yang Ingin Dibeli.",
+                step_2: "Klik Hubungi Admin Di Pojok Kanan Atas.",
+                step_3: "Chat Admin Melalui WhatsApp / Facebook.",
+                payment_methods: "* Metode Pembayaran",
+                stock_info_title: "* Stok Akun",
+                stock_info_desc: "Silahkan Chat Admin Tentang Stok Akun Yang Ada.",
+                cs_service: "Layanan Customer Service :",
+                extra_info: "Informasi Tambahan",
+                acc_detail: "Detail Akun :",
+                warranty: "Garansi : 7 Hari",
+                download_game: "Download Game :",
+                spec_note: "*Spesifikasi Akun Selengkapnya \nJika Kurang Jelas Spesifikasinya Silahkan Klik Chat Admin Di Salah Satu Produk / Akun Untuk Lihat Foto / Gambar Akunnya.",
+                category_title: "KATAGORI AKUN / PRODUK",
+                cat_all: "SEMUA",
+                cat_starter: "STARTER",
+                cat_mid: "MID GAME",
+                cat_end: "END GAME",
+                contact_footer: "Kontak Hubung",
+                thanks_footer: "Terima Kasih Telah Mengunjungi ZHUXY XINNZ.",
+                modal_admin_title: "Informasi Admin",
+                modal_admin_subtitle: "Pilih platform untuk menghubungi kami",
+                modal_order_title: "Konfirmasi Order",
+                modal_order_subtitle: "Anda memilih: ",
+                btn_chat: "CHAT ADMIN"
+            },
+            en: {
+                nav_home: "Home",
+                nav_catalog: "Catalog",
+                btn_contact_admin: "CONTACT ADMIN",
+                welcome_text: "Welcome To",
+                hero_subtitle: "Safe and Trusted Battle Cats Account Store",
+                read_description: "Please Read Product/Account Description Before Buying",
+                how_to_order: "How to Order:",
+                step_1: "Browse the accounts you want to buy.",
+                step_2: "Click Contact Admin At The Top Right Corner.",
+                step_3: "Chat with Admin via WhatsApp / Facebook.",
+                payment_methods: "* Payment Methods",
+                stock_info_title: "* Account Stock",
+                stock_info_desc: "Please chat admin for current available stocks.",
+                cs_service: "Customer Service:",
+                extra_info: "Additional Info",
+                acc_detail: "Account Detail:",
+                warranty: "Warranty: 7 Days",
+                download_game: "Download Game:",
+                spec_note: "*Full Account Specifications \nIf the specifications are unclear, please click Chat Admin on any product/account to see the account's photos/images.",
+                category_title: "ACCOUNT / PRODUCT CATEGORIES",
+                cat_all: "ALL",
+                cat_starter: "STARTER",
+                cat_mid: "MID GAME",
+                cat_end: "END GAME",
+                contact_footer: "Connect with Us",
+                thanks_footer: "Thank You for Visiting ZHUXY XINNZ.",
+                modal_admin_title: "Admin Info",
+                modal_admin_subtitle: "Choose platform to reach us",
+                modal_order_title: "Order Confirmation",
+                modal_order_subtitle: "You selected: ",
+                btn_chat: "CHAT ADMIN"
+            },
+            jp: {
+                nav_home: "ホーム",
+                nav_catalog: "カタログ",
+                btn_contact_admin: "管理者に連絡",
+                welcome_text: "ようこそ",
+                hero_subtitle: "安全で信頼できる「にゃんこ大戦争」販売店",
+                read_description: "購入前に商品説明を必ずお読みください",
+                how_to_order: "注文方法：",
+                step_1: "購入したいアカウント製品を探します。",
+                step_2: "右上の「管理者に連絡」をクリックします。",
+                step_3: "WhatsAppまたはFacebookで連絡してください。",
+                payment_methods: "* お支払い方法",
+                stock_info_title: "* 在庫状況",
+                stock_info_desc: "在庫については管理者にお問い合わせください。",
+                cs_service: "カスタマーサービス：",
+                extra_info: "追加情報",
+                acc_detail: "アカウント詳細：",
+                warranty: "保証：7日間",
+                download_game: "ゲームをダウンロード：",
+                spec_note: "*アカウント仕様の詳細 \n仕様が不明な場合は、製品/アカウントの[管理者にチャット]をクリックして、アカウントの写真/画像を確認してください。",
+                category_title: "カテゴリー",
+                cat_all: "すべて",
+                cat_starter: "スターター",
+                cat_mid: "ミッドゲーム",
+                cat_end: "エンドゲーム",
+                contact_footer: "お問い合わせ",
+                thanks_footer: "ZHUXY XINNZへお越しいただきありがとうございます。",
+                modal_admin_title: "管理者情報",
+                modal_admin_subtitle: "お問い合わせ先を選択してください",
+                modal_order_title: "注文確認",
+                modal_order_subtitle: "選択済み：",
+                btn_chat: "連絡する"
+            }
+        };
+
+        let currentLang = 'id';
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('current-lang-text').innerText = lang.toUpperCase();
+            document.getElementById('current-lang-text-mobile').innerText = lang.toUpperCase();
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(i18n[lang][key]) {
+                    if(key === 'spec_note') {
+                        el.innerHTML = i18n[lang][key].replace('\n', '<br>');
+                    } else {
+                        el.innerText = i18n[lang][key];
+                    }
+                }
+            });
+            
+            renderAkun(currentActiveFilter);
+        }
+
+        const starsContainer = document.getElementById('stars-container');
+        for (let i = 0; i < 80; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.setProperty('--duration', `${2 + Math.random() * 3}s`);
+            starsContainer.appendChild(star);
+        }
+
+        const accountData = [
+            { id: 's1', type: 'starter', title: 'AKUN STARTER 01', price: 'Rp 20.000', catfood: '750', rare: '12', superRare: '8', uber: '2', legend: '0', allCats: '22', xp: '1M', progres: 'EoC Ch.1' },
+            { id: 's2', type: 'starter', title: 'AKUN STARTER 02', price: 'Rp 30.000', catfood: '900', rare: '15', superRare: '10', uber: '3', legend: '0', allCats: '28', xp: '1.5M', progres: 'EoC Ch.1' },
+            { id: 's3', type: 'starter', title: 'AKUN STARTER 03', price: 'Rp 40.000', catfood: '1.2K', rare: '18', superRare: '12', uber: '4', legend: '0', allCats: '34', xp: '2M', progres: 'EoC Ch.1' },
+            { id: 'm1', type: 'mid', title: 'AKUN MID GAME 01', price: 'Rp 50.000', catfood: '2.5K', rare: '45', superRare: '30', uber: '15', legend: '1', allCats: '91', xp: '15M', progres: 'ItF Ch.3 Complete' },
+            { id: 'm2', type: 'mid', title: 'AKUN MID GAME 02', price: 'Rp 60.000', catfood: '3.5K', rare: '50', superRare: '35', uber: '18', legend: '1', allCats: '104', xp: '20M', progres: 'ItF Ch.3 Complete' },
+            { id: 'm3', type: 'mid', title: 'AKUN MID GAME 03', price: 'Rp 70.000', catfood: '4.8K', rare: '55', superRare: '40', uber: '22', legend: '2', allCats: '119', xp: '25M', progres: 'CotC Ch.1' },
+            { id: 'e1', type: 'end', title: 'AKUN END GAME 01', price: 'Rp 80.000', catfood: '15K', rare: 'All', superRare: 'All', uber: '65+', legend: '5', allCats: '350+', xp: '99M', progres: 'UL Complete' },
+            { id: 'e2', type: 'end', title: 'AKUN END GAME 02', price: 'Rp 90.000', catfood: '35K', rare: 'All', superRare: 'All', uber: '90+', legend: '8', allCats: '450+', xp: '99M', progres: 'ZL Started' },
+            { id: 'e3', type: 'end', title: 'AKUN END GAME 03', price: 'Rp 100.000', catfood: '60K+', rare: 'All', superRare: 'All', uber: '120+', legend: '12', allCats: '600+', xp: 'MAX', progres: 'End Game' }
+        ];
+
+        let currentActiveFilter = 'all';
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64 = e.target.result;
+                    localStorage.setItem('bc_store_logo_v3', base64);
+                    document.getElementById('store-logo').src = base64;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function orderProduct(title) {
+            const modal = document.getElementById('admin-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSubtitle = document.getElementById('modal-subtitle');
+            const waLink = document.getElementById('wa-link');
+            const modalIcon = document.getElementById('modal-icon');
+
+            modalTitle.innerText = i18n[currentLang].modal_order_title;
+            modalSubtitle.innerText = i18n[currentLang].modal_order_subtitle + title;
+            modalIcon.className = "fas fa-shopping-cart text-3xl text-cyan-400";
+
+            const encodedTitle = encodeURIComponent(title);
+            waLink.href = `https://wa.me/6282322646116?text=Halo%20Admin,%20saya%20ingin%20membeli%20produk:%20${encodedTitle}`;
+            modal.classList.remove('hidden');
+        }
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSubtitle = document.getElementById('modal-subtitle');
+            const modalIcon = document.getElementById('modal-icon');
+
+            modalTitle.innerText = i18n[currentLang].modal_admin_title;
+            modalSubtitle.innerText = i18n[currentLang].modal_admin_subtitle;
+            modalIcon.className = "fas fa-headset text-3xl text-cyan-400";
+            modal.classList.remove('hidden');
+        }
+
+        function renderAkun(filter = 'all') {
+            currentActiveFilter = filter;
+            const grid = document.getElementById('account-grid');
+            grid.innerHTML = '';
+            
+            const filtered = filter === 'all' ? accountData : accountData.filter(item => item.type === filter);
+            
+            filtered.forEach(item => {
+                const imgSrc = `https://placehold.co/600x400/020617/00f2ff?text=KLIK+CHAT+ADMIN+UNTUK+LIHAT+FOTO+AKUN+SELENGKAPNYA`;
+                
+                grid.innerHTML += `
+                    <div class="account-card neon-border bg-black/40 rounded-2xl overflow-hidden group flex flex-col h-full">
+                        <div class="image-container h-48 shrink-0">
+                            <img src="${imgSrc}" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-500">
+                        </div>
+                        <div class="p-5 flex flex-col flex-grow">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-lg font-cyber uppercase group-hover:text-cyan-400 transition-colors text-white">${item.title}</h3>
+                                <span class="text-[10px] bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded border border-cyan-500/20 uppercase font-bold">${item.type}</span>
+                            </div>
+                            
+                            <div class="mt-2 mb-6 bg-white/5 rounded-xl p-4 border border-white/5">
+                                <p class="text-xs font-cyber text-cyan-400 mb-3 border-b border-cyan-500/20 pb-1 uppercase italic tracking-tighter">Spek Akun :</p>
+                                <ul class="spec-list text-[11px] text-slate-300 space-y-1">
+                                    <li><span>Rare</span> <span class="text-white font-bold">${item.rare}</span></li>
+                                    <li><span>Super Rare</span> <span class="text-white font-bold">${item.superRare}</span></li>
+                                    <li><span>Uber Rare</span> <span class="text-white font-bold">${item.uber}</span></li>
+                                    <li><span>Legend Rare</span> <span class="text-white font-bold">${item.legend}</span></li>
+                                    <li><span>All Cats</span> <span class="text-white font-bold">${item.allCats}</span></li>
+                                    <li><span>XP</span> <span class="text-white font-bold">${item.xp}</span></li>
+                                    <li><span>Catfood</span> <span class="text-white font-bold">${item.catfood}</span></li>
+                                    <li><span>Progres</span> <span class="text-white font-bold truncate ml-4">${item.progres}</span></li>
+                                </ul>
+                            </div>
+
+                            <div class="mt-auto flex items-center justify-between">
+                                <span class="text-xl font-cyber text-cyan-400 tracking-tighter">${item.price}</span>
+                                <button onclick="orderProduct('${item.title}')" class="btn-neon px-5 py-2 rounded-md text-[10px] font-cyber uppercase">${i18n[currentLang].btn_chat}</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function filterAkun(type, element) {
+            renderAkun(type);
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active', 'text-cyan-400'));
+            element.classList.add('active', 'text-cyan-400');
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        window.onload = () => {
+            const savedLogo = localStorage.getItem('bc_store_logo_v3');
+            if (savedLogo) document.getElementById('store-logo').src = savedLogo;
+            renderAkun('all');
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('admin-modal');
+            }
+        });
+    </script>
+</body>
+</html>
+
